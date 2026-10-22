@@ -1202,11 +1202,12 @@ Moved to their own documents on 2026-10-21, verbatim. Read them before touching 
 
 ## Project Status
 
-**Released:** v1.4.3, deployed 2026-10-02, tagged `v1.4.3` on deploy commit `adf19b9`.
+**Released:** v1.4.4, deployed 2026-10-22, tagged `v1.4.4` on deploy commit `cfb61de`
+(release merge `eb0a702`). P1-P12 shipped except P8 (random events), held back to v1.4.5.
+Yuhan phone-tested the Cloudflare branch preview before the merge; `verify-mirrors.mjs` after
+the deploy: all three mirrors serve `assets/index-DJFrklfE.js`, 51/51 files, every JSON parsed.
 
-**On `dev`, unreleased:** v1.4.4 - P1-P12 done, except P8 (random events), held back to
-v1.4.5 on 2026-10-22; P7b's blind read done; release notes final. The release waits on Yuhan
-(phone test, push, merge into `main`, deploy). `docs/V144_PLAN.md`'s table is the authority on progress, and
+**Next:** v1.4.5, from `docs/PROPOSALS.md` §12, §14 and §15, one measurement at a time.
 `docs/HANDOFF.md` is the baton (what is in flight, what is not verified, the exact next step).
 
 The history of every release before this one, with its measurements, is in

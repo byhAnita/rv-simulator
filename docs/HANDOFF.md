@@ -5,51 +5,27 @@ contents rather than appending a log.
 
 ---
 
-## Pick up here — 2026-10-22 (v1.4.4 ready to release)
+## Pick up here — 2026-10-22 (v1.4.4 released)
 
 **Written by:** Claude Code (Opus 5.5, main VS Code session).
-**Branch:** `dev`. **Last commit:** the v1.4.4 release-prep commit on top of `f4dff4f`.
-**Unpushed:** every commit since `origin/dev` (`git log --oneline origin/dev..dev`). Pushing is
-Yuhan's. **Uncommitted:** nothing.
+**Branch:** `dev`, level with `origin/dev` apart from the post-release docs commit (unpushed).
+**Uncommitted:** nothing.
 
-### Done this session
+### Done
 
-- **P7b blind read done and unblinded** (`docs/V144_PLAN.md`, *P7b blind read: the result*):
-  first sentences stiff **1 of 6** against 5 of 6 for P7's opening. Shipped. Overall ratings went
-  the other way (P7b 1/3/2, control 3/2/1), the marks being verb collocations and clipped dialogue
-  in both arms; not attributed, n=6. Ratings in `test/.out/p7b-blind/ratings/ratings/`.
-- **Her verb notes** are `docs/PROPOSALS.md` §14, widened beyond dance/singing, for v1.4.5.
-- **P7c: no clothing in how she looks.** The `style` line lists hair, makeup, expression or
-  hands and says "Never her clothes". 4 mutations RED.
-- **P8 random events removed from v1.4.4** (Yuhan: a one-line event reads badly). Source files
-  restored from `100a2a6^`; smoke from the same plus P7b's guard; goldens now differ from pre-P8
-  by exactly the P7b and P7c lines. One absence guard, 3 mutations RED. v1.4.5 redesign is
-  `docs/PROPOSALS.md` §15 (an event told as story, 1/2-2/3 of a round), starting from `2be2a65`.
-- **Release notes final** (in-app zh/en/ko and README): atmosphere line reworded, events removed.
-  Yuhan waived her review of the release notes for this release.
-
-### Verified
-
-- `npm run build` clean; `node test/smoke.mjs` **1800 passed / 0 failed**; 7 new mutations RED
-  (4 clothing, 3 events), files restored byte-identical; six golden diffs read.
-
-### Owed by Yuhan (the release)
-
-1. **Phone test of v1.4.4** (Cloudflare branch preview after `git push origin dev`, see memory
-   *phone-testing-preview-urls* / `docs/RELEASE.md`).
-2. Then the release, all red lines and hers: `git checkout main && git pull`,
-   `git merge dev --no-ff -m "release: v1.4.4"`, `npm run deploy`, tag the **deploy commit**
-   `v1.4.4`, `git checkout -- index.html`, merge `main` back into `dev`,
-   `node scripts/dev-index.mjs`, `node scripts/verify-mirrors.mjs`. Full steps: `docs/RELEASE.md`.
-3. Still open from before: confirm the P7 reading of "first-person view" (player's view,
-   narrated as "you").
+- **v1.4.4 released 2026-10-22.** Yuhan phone-tested the branch preview and ran the release:
+  merge `eb0a702`, deploy commit `cfb61de` tagged `v1.4.4`, `main` merged back into `dev`.
+- **Mirrors verified:** `node scripts/verify-mirrors.mjs` - GitHub Pages, Vercel and Cloudflare
+  Pages all serve `assets/index-DJFrklfE.js`, 51/51 files, every JSON parsed.
+- **CV revised** to `docs/.resume/v1.4.4.tex` (gitignored, never committed): 1,800 assertions,
+  the P3b ablation, the P7b blind read. Not compiled, so the one-page fit is **unverified**.
+- `index.html` committed back in dev mode, as after every deploy.
 
 ### The exact next action
 
-Nothing for an agent until Yuhan has pushed and phone-tested. After her deploy: run
-`node scripts/verify-mirrors.mjs`, then revise the CV in `docs/.resume/` (gitignored; RELEASE.md
-says how), then start v1.4.5 planning from `docs/PROPOSALS.md` §12, §14, §15 (one measurement
-at a time).
+Start v1.4.5 planning: `docs/PROPOSALS.md` §15 (random events told as a short story passage,
+from `2be2a65`), §14 (verbs and the trade's words), §12 (`summary` in the player's language).
+One change per measurement. Still open: Yuhan to confirm the P7 reading of "first-person view".
 
 ### Not verified
 
