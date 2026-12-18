@@ -14,6 +14,8 @@ import React, { useEffect, useState } from "react";
 import {
   getDebugLog, clearDebugLog, onDebugLog, loadEruda,
 } from "../tools/debugConsole";
+import { STORAGE_KEYS, loadFromStorage } from "../utils";
+import { buildBugReport, snapshotStorage, currentEnv, downloadReport } from "../utils/bugReport.js";
 
 const LEVELS = ["error", "warn", "log"];
 
@@ -22,6 +24,7 @@ export default function DebugPanel({ theme = "dark", onClose, extra }) {
   const [, bump] = useState(0);
   const [only, setOnly] = useState(null);
   const [copied, setCopied] = useState("");
+  const [exported, setExported] = useState("");
   const [erudaOn, setErudaOn] = useState(() => Boolean(window?.eruda));
 
   // The buffer is mutated in place by the capture layer, so the panel subscribes
@@ -62,6 +65,16 @@ export default function DebugPanel({ theme = "dark", onClose, extra }) {
     setTimeout(() => setCopied(""), 2500);
   };
 
+  // The whole picture as a FILE: every save slot, the palette, the rosters, the
+  // settings, the live state and the full log (not the filtered view). Copy is for
+  // pasting a log into a chat; this is for a bug that needs the data to reproduce.
+  const exportAll = async () => {
+    const saves = loadFromStorage(STORAGE_KEYS.SAVES) || [];
+    const report = buildBugReport({ saves, storage: snapshotStorage(), log: all, env: currentEnv(), state: extra || null });
+    setExported(await downloadReport(report));
+    setTimeout(() => setExported(""), 4000);
+  };
+
   const bg = isLight ? "#faf7f0" : "#12060f";
   const border = isLight ? "rgba(100,65,20,.25)" : "rgba(232,135,176,.3)";
   const dim = isLight ? "#8a6840" : "#a07090";
@@ -94,6 +107,9 @@ export default function DebugPanel({ theme = "dark", onClose, extra }) {
           ))}
           <button onClick={copy} style={{ ...btn(false), borderColor: colorOf("warn"), color: colorOf("warn") }}>
             {copied === "copied" ? "copied ✓" : copied === "manual" ? "select below" : "copy"}
+          </button>
+          <button onClick={exportAll} style={{ ...btn(false), borderColor: colorOf("warn"), color: colorOf("warn") }}>
+            {exported ? `export: ${exported}` : "export"}
           </button>
           <button onClick={clearDebugLog} style={btn(false)}>clear</button>
           {!erudaOn && (

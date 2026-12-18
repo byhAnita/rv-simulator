@@ -992,8 +992,11 @@ async function layerG(mod, MODEL_CONFIGS) {
   const firstSetter = loadSaveBody.search(/\n\s*set[A-Z]/);
   check("a save whose cast cannot be resolved aborts rather than half-loading",
     firstSetter > 0
-      && loadSaveBody.indexOf("showNotif(\"This save's cast could not be loaded\"") < firstSetter
-      && /could not be loaded"[^\n]*\);[\s\S]{0,40}return;/.test(loadSaveBody),
+      // ">= 0" as well: a notice renamed out from under indexOf returns -1, which is
+      // "before the first setter" and passed vacuously until hotfix/save-export.
+      && loadSaveBody.indexOf("This save's cast could not be loaded") >= 0
+      && loadSaveBody.indexOf("This save's cast could not be loaded") < firstSetter
+      && /could not be loaded \([^\n]*\);[\s\S]{0,40}return;/.test(loadSaveBody),
     "the failure path must return before the first setter");
 
   // ── the setup pages fit on one 844px screen ──────────────────────────────
@@ -1963,6 +1966,71 @@ async function layerG(mod, MODEL_CONFIGS) {
   check("...and the newest-round ref sits on the last assistant message in BOTH render branches",
     (app.match(/ref=\{i === lastAsstIdx \? lastRoundRef : undefined\}/g) || []).length === 2,
     "one branch renders a round with a stats box, the other without; a ref on one is the extractStoryText failure");
+
+  // ── hotfix/save-export: a bug report the player can send ─────────────────
+  // A custom-door save failed to load on Yuhan's phone with "This save's cast
+  // could not be loaded", and no save built by hand reproduced it. The fix for
+  // that class of bug is the save itself, exported. Asserted on the requirement:
+  // what must never leave (the key, the photos), what must (the slot, the palette,
+  // any rv_sim_ key added later), and what a failed load must say.
+  {
+    const br = await import(pathToFileURL(join(ROOT, "src/utils/bugReport.js")).href);
+    const SECRET = "sk-ws-abcdef1234567890";
+    const storage = {
+      rv_sim_api_key_v11: SECRET,
+      rv_sim_cast_photos_v14: JSON.stringify({ cm1: "data:image/webp;base64,AAAA" }),
+      rv_sim_cast_walls_v14: JSON.stringify({ cm1: "data:image/webp;base64,BBBB" }),
+      rv_sim_cast_custom_v14: JSON.stringify([{ id: "cm1", profile: { name: "Seoyun" } }]),
+      rv_sim_saves_v13: JSON.stringify([{ id: 1 }, { id: 2 }]),
+      rv_sim_some_future_key: "\"kept\"",
+      unrelated_site_key: "not ours",
+    };
+    const slot = { id: 2, form: { customIdentity: `I paste my key ${SECRET} here` }, roster: { entries: [] } };
+    const rep = br.buildBugReport({ saves: [slot], storage, log: [{ t: 0, level: "error", text: "x" }], env: { build: "b" } });
+    const text = JSON.stringify(rep);
+    check("bug report: the API key never leaves, from storage or from inside a save",
+      !text.includes(SECRET) && "rv_sim_api_key_v11" in rep.storageSizes && !("rv_sim_api_key_v11" in rep.storage),
+      "its size is reported, its value is not, and redact() catches it in prose");
+    check("...photos and wallpapers are sized, never copied",
+      !text.includes("AAAA") && !text.includes("BBBB") && rep.storageSizes.rv_sim_cast_photos_v14 > 0);
+    check("...the custom-member palette is included, parsed",
+      rep.storage.rv_sim_cast_custom_v14?.[0]?.profile?.name === "Seoyun");
+    check("...a key added in a later release is reported without editing a list",
+      rep.storage.rv_sim_some_future_key === "kept", "the rule is the rv_sim_ prefix, not an inclusion list");
+    check("...other sites' keys are not",
+      !("unrelated_site_key" in rep.storageSizes));
+    check("...the saves are the ones passed in, not every slot in storage",
+      rep.saves.length === 1 && rep.saves[0].id === 2 && !("rv_sim_saves_v13" in rep.storage),
+      "Export on one slot sends that slot");
+    check("...and the log travels with it", rep.log.length === 1 && rep.kind === br.REPORT_KIND);
+
+    const shape = br.rosterShape({ groupId: null, entries: [
+      { src: "custom", memberId: "cm1", slot: "main" },
+      { src: "custom", memberId: "cm2", slot: "sub", profile: { id: "cm2", name: "x" } }] });
+    check("rosterShape says when a custom entry has NO profile (the shape that loads as an empty cast)",
+      shape.entries[0].profile === "missing" && shape.entries[1].profile.join() === "id,name");
+
+    // Call sites: the helpers existing is not the buttons using them.
+    const so = readFileSync(join(ROOT, "src/platforms/SaveOverlay.jsx"), "utf8");
+    check("each save slot has an Export button that sends THAT slot",
+      /onClick=\{\(\) => handleExport\(s\)\}/.test(so) && /buildBugReport\(\{ saves: \[s\]/.test(so));
+    const dp = readFileSync(join(ROOT, "src/platforms/DebugPanel.jsx"), "utf8");
+    check("the debug panel exports every slot plus the live state and the FULL log",
+      /onClick=\{exportAll\}/.test(dp) && /buildBugReport\(\{ saves, [^}]*log: all,[^}]*state: extra/.test(dp));
+    for (const lang of ["zh", "en", "ko"]) {
+      const i18n = (await import("file://" + join(ROOT, `src/i18n/${lang}.js`).replace(/\\/g, "/"))).default;
+      check(`${lang}: t.save.exportBug and all three export results exist`,
+        typeof i18n?.save?.exportBug === "string"
+          && ["downloaded", "copied", "failed"].every((k) => typeof i18n.save.exportDone?.[k] === "string"));
+    }
+    check("a failed load names the step and logs the roster's shape",
+      /let step = "migrate";[\s\S]*step = "world";[\s\S]*step = "roster";[\s\S]*step = "empty cast";/.test(loadSaveBody)
+        && /rosterShape\(save\.roster\)/.test(loadSaveBody)
+        && /showNotif\(`This save's cast could not be loaded \(\$\{step\}/.test(loadSaveBody));
+    check("the custom identity is a multi-line textarea (an <input> strips line breaks)",
+      /<textarea className="s-in"[^>]*value=\{form\.customIdentity\}/.test(app)
+        && !/<input [^>]*value=\{form\.customIdentity\}/.test(app));
+  }
 }
 
 // ============================================================ LAYER H

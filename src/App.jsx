@@ -36,6 +36,7 @@ import { useCastImages } from "./platforms/useCastImages";
 import CastImageSheet, { CastImagesCard } from "./platforms/CastImageSheet";
 import { debugEnabled } from "./tools/debugConsole";
 import { storyScrollAction } from "./utils/storyScroll.js";
+import { rosterShape } from "./utils/bugReport.js";
 
 // Normalises a player choice before it reaches the prompt: fullwidth dashes and
 // brackets confuse the JSON schema, control characters break it outright.
@@ -1064,18 +1065,27 @@ export default function App() {
     // fail, which is exactly why it belongs inside this try: every fallible step
     // completes before the first setter runs.
     let migrated, resolved, saveWorld;
+    // Which fallible step was running. A player-reported "could not be loaded"
+    // carried no step and no reason and could not be reproduced from that alone
+    // (hotfix/save-export), so the notice and the log now both say where.
+    let step = "migrate";
     try {
       migrated = await migrateSave(save, language, { preferGroupId: selectedGroup });
+      step = "world";
       saveWorld = await loadWorld(migrated.worldId, language);
+      step = "roster";
       resolved = await resolveRoster(migrated.roster, language, saveWorld);
+      step = "empty cast";
       if (!resolved.members.length) throw new Error("roster resolved to an empty cast");
     } catch (e) {
       // Loudly, and without touching the current game. A roster that cannot be
       // resolved must say so: loadGroupIndex's catch returns a hardcoded Red
       // Velvet entry, and falling into it here would silently recast somebody's
       // save. See docs/V140_PLAN.md §9.3.
-      console.error("[loadSave] could not resolve this save's cast:", e);
-      showNotif("This save's cast could not be loaded", "error");
+      console.error(`[loadSave] could not resolve this save's cast at step "${step}":`, e?.message || e,
+        JSON.stringify({ worldId: save.worldId ?? null, groupId: save.groupId ?? null,
+          schema: save.schema ?? null, roster: rosterShape(save.roster) }));
+      showNotif(`This save's cast could not be loaded (${step}: ${String(e?.message || e).slice(0, 120)})`, "error");
       return;
     }
 
@@ -1471,8 +1481,11 @@ export default function App() {
           </div>
         ))}
       </div>
+      {/* A textarea, not an input: a player writes her identity as a few lines of
+          description, and an <input> silently strips every line break, so the save
+          and the prompt received one run-on line (hotfix/save-export). */}
       {form.identity === CUSTOM_IDENTITY_ID && (
-        <input className="s-in" placeholder={t.setup.customIdentity} value={form.customIdentity} onChange={e => setForm(f => ({ ...f, customIdentity: e.target.value }))} style={{ marginTop: 4, marginBottom: 6 }} />
+        <textarea className="s-in" rows={4} placeholder={t.setup.customIdentity} value={form.customIdentity} onChange={e => setForm(f => ({ ...f, customIdentity: e.target.value }))} style={{ marginTop: 4, marginBottom: 6, resize: "vertical", lineHeight: 1.5 }} />
       )}
     </>
   );

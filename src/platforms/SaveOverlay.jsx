@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { STORAGE_KEYS, loadFromStorage, saveToStorage, addSaveSlot, SAVE_SLOT_MAX } from "../utils";
 import { SAVE_SCHEMA } from "../rag/saveMigrator";
 import { DEFAULT_WORLD_ID } from "../rag/worldLoader";
+import { getDebugLog } from "../tools/debugConsole";
+import { buildBugReport, snapshotStorage, currentEnv, downloadReport, reportFileName } from "../utils/bugReport.js";
 
 export default function SaveOverlay({ stats, member, form, groupId, worldId, worldLabel, roster, messages, currentOptions, socialFeeds, kktMessages, kktUnlocked, memory, triggeredAchievements, onLoad, onClose, t, theme }) {
   const [saves, setSaves] = useState(() => loadFromStorage(STORAGE_KEYS.SAVES) || []);
@@ -13,6 +15,9 @@ export default function SaveOverlay({ stats, member, form, groupId, worldId, wor
   // ten-slot cap will not. Different cause, different advice, so a separate
   // notice rather than one vague "could not save".
   const [slotsFull, setSlotsFull] = useState(false);
+  // The result of the last Export, shown in place until the next one. Not a toast:
+  // the player needs to read where the file went before she can send it.
+  const [exportMsg, setExportMsg] = useState("");
   const isLight = theme === "light";
   // A save that cannot be written is a save the player must not be invited to
   // make. `>=` rather than `===` because a list written before the cap existed
@@ -62,6 +67,16 @@ export default function SaveOverlay({ stats, member, form, groupId, worldId, wor
     setSaves(res.saves);
     setQuotaFailed(false);
     setSlotsFull(false);
+  };
+
+  // ONE slot, plus what loading it depends on (the custom-member palette, the
+  // saved rosters, the settings) and the debug log. Exported from the slot rather
+  // than only from the debug panel, because the slot that fails to load is the one
+  // a player can point at - see utils/bugReport.js.
+  const handleExport = async (s) => {
+    const report = buildBugReport({ saves: [s], storage: snapshotStorage(), log: getDebugLog(), env: currentEnv() });
+    const result = await downloadReport(report, reportFileName().replace("rv-bug-report-", `rv-bug-report-save${s.id}-`));
+    setExportMsg(t.save.exportDone?.[result] || result);
   };
 
   const handleDelete = (id) => {
@@ -114,6 +129,11 @@ export default function SaveOverlay({ stats, member, form, groupId, worldId, wor
               {saves.length > 0 ? t.save.quotaFull : t.save.quotaRetry}
             </div>
           )}
+          {exportMsg && (
+            <div style={{ padding: "7px 10px", marginBottom: 10, borderRadius: 8, border: `1px solid ${isLight ? "rgba(100,65,20,.25)" : "rgba(232,135,176,.3)"}`, color: isLight ? "#5c3820" : "#f0dce8", fontSize: 10.5, lineHeight: 1.5 }}>
+              {exportMsg}
+            </div>
+          )}
           {saves.length === 0 ? (
             <div style={{ textAlign: "center", color: isLight ? "#a8845a" : "#604060", padding: 20, fontSize: 12 }}>{t.save.noSaves}</div>
           ) : (
@@ -124,6 +144,7 @@ export default function SaveOverlay({ stats, member, form, groupId, worldId, wor
                   <div style={{ color: isLight ? "#8a6840" : "#a07090", fontSize: 10 }}>{s.date} · 💗{s.stats?.affection || 0} · {t.stats.week.label}{s.stats?.week || 1}</div>
                 </div>
                 <button onClick={() => { onLoad(s); onClose(); }} style={{ padding: "4px 8px", borderRadius: 5, background: isLight ? "rgba(139,105,20,.15)" : "rgba(232,135,176,.15)", border: `1px solid ${isLight ? "rgba(139,105,20,.35)" : "rgba(232,135,176,.3)"}`, color: isLight ? "#8b6914" : "#e887b0", fontSize: 10, cursor: "pointer" }}>{t.save.load}</button>
+                <button onClick={() => handleExport(s)} style={{ padding: "4px 6px", borderRadius: 5, background: "transparent", border: `1px solid ${isLight ? "rgba(100,65,20,.25)" : "rgba(232,135,176,.25)"}`, color: isLight ? "#8a6840" : "#a07090", fontSize: 10, cursor: "pointer" }}>{t.save.exportBug}</button>
                 <button onClick={() => handleDelete(s.id)} style={{ padding: "4px 6px", borderRadius: 5, background: "rgba(180,60,20,.08)", border: "1px solid rgba(180,60,20,.2)", color: isLight ? "#a03010" : "#f07070", fontSize: 10, cursor: "pointer" }}>{t.save.delete}</button>
               </div>
             ))
