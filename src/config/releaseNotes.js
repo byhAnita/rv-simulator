@@ -25,6 +25,12 @@
 
 export const RELEASE_NOTES = [
   {
+    version: "1.4.6",
+    zh: "修复版：读取自定义阵容的存档后回到封面、再选择一个团体开始新游戏时，设置页会错误地显示你的自定义成员；在那里开始的游戏存下的阵容无法再读取。现在每次选择团体都会载入该团体的成员，之前因此无法读取的存档也能重新读取（前提是该自定义成员还在）。",
+    en: "Hotfix: after loading a custom-cast save, choosing a group on the cover opened Setup on your custom member, and a game started there saved a cast that could not be loaded. A group's door now always loads that group's members, and saves broken this way load again, as long as the custom member is still in your list.",
+    ko: "핫픽스: 커스텀 캐스트 저장을 불러온 뒤 표지에서 그룹을 고르면 설정 화면에 커스텀 멤버가 나타났고, 거기서 시작한 게임은 불러올 수 없는 캐스트로 저장되었습니다. 이제 그룹을 고를 때마다 그 그룹의 멤버를 불러오며, 이렇게 망가진 저장도 커스텀 멤버가 목록에 남아 있다면 다시 불러올 수 있습니다.",
+  },
+  {
     version: "1.4.5",
     zh: "修复版：每个存档旁新增「导出」按钮，可以把这个存档、你的自定义成员、设置和错误日志导出成一个文件发给开发者，文件里不包含 API key，照片只记录大小。存档读取失败时，提示会说明是哪一步出了问题；自定义身份的输入框改为多行，换行不会再被吞掉。",
     en: "Hotfix: every save slot has an Export button that downloads that save, your custom members, your settings and the error log as one file you can send to the developer, with no API key in it and photos listed by size only. A save that fails to load now says which step failed, and the custom identity box is multi-line, so your line breaks are kept.",

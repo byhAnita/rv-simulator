@@ -10,7 +10,7 @@ import {
 } from "./rag/rosterResolver";
 import { withCastDetail } from "./rag/customCast";
 import { generateCastDetail } from "./agent/cardGenerator";
-import { migrateSave, correctBirthYear } from "./rag/saveMigrator";
+import { migrateSave, correctBirthYear, rescuePaletteEntries } from "./rag/saveMigrator";
 import { createEmptyMemory, isLegacyMemory } from "./agent/memoryPool";
 import { getTopMember } from "./agent/memoryPool";
 import { MODEL_CONFIGS, ALIYUN_PAID_MODELS, ALIYUN_TOKEN_PLAN_SUPPORTED, ALIYUN_TOKEN_PLAN_URL } from "./config/modelConfigs";
@@ -645,6 +645,24 @@ export default function App() {
   // by the effect above - and only when the new world does not declare the one she
   // holds. These are two effects rather than two branches of one for exactly that
   // reason: a shared dependency list re-ran a branch on a value it does not read.
+  // The selected group's own cast, into `members`, `groupConfig` and a cleared pick.
+  // ONE function with two callers: the effect below, and the classic door's New
+  // Game. The effect alone fires only when its dependencies CHANGE, and after a
+  // loaded custom save neither does - loadSave leaves the group selected and the
+  // builder roster null - so the classic door opened on the custom cast, and a run
+  // started there saved a roster no load could resolve (hotfix v1.4.6).
+  const loadClassicCast = (groupId) => {
+    if (!groupId) return;
+    loadGroupConfig(groupId, language).then(config => {
+      setGroupConfig(config);
+      setMembers(config.members);
+      if (phaseRef.current !== "game") {
+        setForm(f => ({ ...f, mainMember: null, subMembers: [] }));
+      }
+      saveToStorage("rv_sim_group", groupId);
+    }).catch(console.error);
+  };
+
   useEffect(() => {
     if (phaseRef.current === "game" && roster) return;
     // The custom door owns `members` before the game starts, and this effect
@@ -655,15 +673,7 @@ export default function App() {
       if (selectedGroup) saveToStorage("rv_sim_group", selectedGroup);
       return;
     }
-    if (!selectedGroup) return;
-    loadGroupConfig(selectedGroup, language).then(config => {
-      setGroupConfig(config);
-      setMembers(config.members);
-      if (phaseRef.current !== "game") {
-        setForm(f => ({ ...f, mainMember: null, subMembers: [] }));
-      }
-      saveToStorage("rv_sim_group", selectedGroup);
-    }).catch(console.error);
+    loadClassicCast(selectedGroup);
   }, [selectedGroup, language, pendingRoster]);
 
   // The effect that used to resolve `pendingRoster` here is GONE, and it is gone
@@ -967,6 +977,20 @@ export default function App() {
     const customRoster = overrideRoster || pendingRoster;
     const builtRoster = (customRoster && { ...customRoster, name: castName.trim() || DEFAULT_CAST_NAME })
       || buildClassicRoster(selectedGroup, mainId, subIds, cast.map(m => m.id));
+    // The classic door's roster is built from ids alone, so it must not be handed
+    // a member its group does not have: that roster resolves to an empty cast and
+    // the save can never be loaded. Checked against the group itself rather than
+    // `members`, which is exactly what was stale. Before any setter.
+    if (!customRoster) {
+      let groupIds = new Set();
+      try { groupIds = new Set((await loadGroupConfig(selectedGroup, language)).members.map(m => m.id)); } catch (e) { console.error(e); }
+      const stray = [mainId, ...subIds].filter(id => !groupIds.has(id));
+      if (stray.length) {
+        console.error(`[startNewGame] classic door: ${stray.join(", ")} not in group ${selectedGroup}`);
+        showNotif(`${t.common.startFailed} ${stray.join(", ")} / ${selectedGroup}`, "error");
+        return;
+      }
+    }
     setMessages([]); setCurrentOptions([]);
     // A new game states its birth year at Setup, so nothing here is an estimate.
     setBirthYearEstimated(false);
@@ -1071,6 +1095,10 @@ export default function App() {
     let step = "migrate";
     try {
       migrated = await migrateSave(save, language, { preferGroupId: selectedGroup });
+      // v1.4.4/v1.4.5 wrote a custom member as a LIBRARY entry when the classic
+      // door was started with a custom cast still loaded; her profile is in the
+      // palette, so the save is readable. See rescuePaletteEntries.
+      migrated = { ...migrated, roster: rescuePaletteEntries(migrated.roster, loadFromStorage(STORAGE_KEYS.CAST_CUSTOM)) };
       step = "world";
       saveWorld = await loadWorld(migrated.worldId, language);
       step = "roster";
@@ -1528,9 +1556,9 @@ export default function App() {
 
   if (phase === "cover") {
     const coverTexts = {
-      zh: { subtitle: "嫂嫂模拟器", desc: "LLM文游·女团恋爱养成·v1.4.5", newGame: "✨ 开始新游戏", continue: "💾 继续游戏 (读档)", apiKey: "🔑 修改API Key/切换模型" },
-      en: { subtitle: "Idol Dating Simulator", desc: "LLM Text Adventure · Idol Dating Sim · v1.4.5", newGame: "✨ New Game", continue: "💾 Continue (Load Save)", apiKey: "🔑 API Key / Model" },
-      ko: { subtitle: "아이돌 데이트 시뮬레이터", desc: "LLM 텍스트 어드벤처 · 유리 데이트 시뮬레이터 · v1.4.5", newGame: "✨ 새 게임", continue: "💾 이어하기 (불러오기)", apiKey: "🔑 API 키 / 모델" },
+      zh: { subtitle: "嫂嫂模拟器", desc: "LLM文游·女团恋爱养成·v1.4.6", newGame: "✨ 开始新游戏", continue: "💾 继续游戏 (读档)", apiKey: "🔑 修改API Key/切换模型" },
+      en: { subtitle: "Idol Dating Simulator", desc: "LLM Text Adventure · Idol Dating Sim · v1.4.6", newGame: "✨ New Game", continue: "💾 Continue (Load Save)", apiKey: "🔑 API Key / Model" },
+      ko: { subtitle: "아이돌 데이트 시뮬레이터", desc: "LLM 텍스트 어드벤처 · 유리 데이트 시뮬레이터 · v1.4.6", newGame: "✨ 새 게임", continue: "💾 이어하기 (불러오기)", apiKey: "🔑 API 키 / 모델" },
     };
     const ct = coverTexts[language] || coverTexts.zh;
     // ONE predicate, read by the button's enabled state AND by its handler. Two
@@ -1604,7 +1632,9 @@ export default function App() {
               if (!castChosen) { showNotif(language === "ko" ? "그룹을 선택해주세요" : language === "en" ? "Please select a group" : "请先选择团体", "error"); return; }
               // Leaving a builder roster in place would silently override the
               // group just picked, since startNewGame prefers it.
-              if (door !== "custom") setPendingRoster(null);
+              // ...and the group's cast is reloaded every time, not left to the
+              // group effect, which does not fire when nothing it watches changed.
+              if (door !== "custom") { setPendingRoster(null); loadClassicCast(selectedGroup); }
               // ONE first page per door (§22.10): the classic door's questions all
               // live on its cast page now, and the custom door still answers them
               // before the builder, because the builder can generate.

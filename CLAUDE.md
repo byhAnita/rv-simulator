@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Idol Dating Sim v1.4.5** — LLM-Agent-driven K-pop idol yuri dating simulator. Single-page React/Vite PWA, mobile-first (390x844px), all inline styles (no CSS framework). Multi-group support via JSON RAG configs.
+**Idol Dating Sim v1.4.6** — LLM-Agent-driven K-pop idol yuri dating simulator. Single-page React/Vite PWA, mobile-first (390x844px), all inline styles (no CSS framework). Multi-group support via JSON RAG configs.
 
 Active branches:
 - `main` — stable production, served by GitHub Pages + Vercel
@@ -291,7 +291,7 @@ appearances observed in the prose — see *3-Tier Prompt Structure*. An old save
 
 ---
 
-## Add-on Features (v1.4.5)
+## Add-on Features (v1.4.6)
 
 | Feature | State | Persisted as | Wiring |
 | --- | --- | --- | --- |
@@ -550,6 +550,28 @@ API key and the photo stores, and the debug log, redacted as a backstop. **The c
 original failure is still unknown**: the only failing shape found is a custom roster entry with no
 `profile`, and no writer of it has been found. The custom identity field is a `<textarea>` now,
 because an `<input>` stripped her line breaks. See TECH_NOTES, *A bug report built by rule*.
+
+**The cause, found from her exports (hotfix v1.4.6, 2026-12-18): the classic door opened on a
+custom cast.** All three broken slots carried `{src: "library", groupId: "red_velvet", memberId:
+"c_..."}`, a palette member under a group's name, so the cast resolved empty. The path: load a
+custom save, Settings, back to the cover, take a group door, New Game. Setup showed the custom
+member, because the group effect fires only when `selectedGroup` or `pendingRoster` CHANGE, and
+`loadSave` leaves the group selected and the builder roster `null`, so neither did. Round 1 played
+from memory and `buildClassicRoster` saved the custom id as a library entry. Reproduced in headless
+Chrome from a seed built off the reports (her prose left out). Three fixes:
+
+- **`loadClassicCast(groupId)`** is the one loader of a group's cast. The effect calls it, and so
+  does the classic door's New Game, every time, rather than relying on an effect to notice.
+- **`startNewGame` refuses a classic cast its group does not have**, checked against
+  `loadGroupConfig(selectedGroup)` (not `members`, which was the stale thing) before any setter.
+- **`rescuePaletteEntries` (`saveMigrator.js`)** reads those saves: a library entry whose id is in
+  the palette becomes that palette member's custom entry, at read time, before `resolveRoster`.
+  It reproduces what the save already named. A member deleted from the palette still fails loudly.
+
+**The lesson: an effect is not a way to make something happen when the user does X.** It runs when
+its dependencies change, and "the user took the same door again" changes nothing. The guard that
+existed asserted that the door cleared the builder roster, never that the cast on screen belonged
+to the door. 8 mutations RED.
 
 **`preRoundSnapshotRef` must be cleared on every game boundary.** It holds the pre-round state that ↺ Retry and the ✎ edit controls restore, and it is set only by `startNewGame` and `sendMessage`. `loadSave` must null it: otherwise a player who plays game A and then loads save B sees ↺ on B's last message, and tapping it restores **game A's** stats and memory into B. This also gives the intended gating for free — after loading a save there is no ↺ and no ✎ until one round has been played in this session, so the edit features can never touch a history entry they did not create.
 
