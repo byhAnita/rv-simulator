@@ -25,6 +25,18 @@
 
 export const RELEASE_NOTES = [
   {
+    version: "1.4.6",
+    zh: "修复版：读取自定义阵容的存档后回到封面、再选择一个团体开始新游戏时，设置页会错误地显示你的自定义成员；在那里开始的游戏存下的阵容无法再读取。现在每次选择团体都会载入该团体的成员，之前因此无法读取的存档也能重新读取（前提是该自定义成员还在）。",
+    en: "Hotfix: after loading a custom-cast save, choosing a group on the cover opened Setup on your custom member, and a game started there saved a cast that could not be loaded. A group's door now always loads that group's members, and saves broken this way load again, as long as the custom member is still in your list.",
+    ko: "핫픽스: 커스텀 캐스트 저장을 불러온 뒤 표지에서 그룹을 고르면 설정 화면에 커스텀 멤버가 나타났고, 거기서 시작한 게임은 불러올 수 없는 캐스트로 저장되었습니다. 이제 그룹을 고를 때마다 그 그룹의 멤버를 불러오며, 이렇게 망가진 저장도 커스텀 멤버가 목록에 남아 있다면 다시 불러올 수 있습니다.",
+  },
+  {
+    version: "1.4.5",
+    zh: "修复版：每个存档旁新增「导出」按钮，可以把这个存档、你的自定义成员、设置和错误日志导出成一个文件发给开发者，文件里不包含 API key，照片只记录大小。存档读取失败时，提示会说明是哪一步出了问题；自定义身份的输入框改为多行，换行不会再被吞掉。",
+    en: "Hotfix: every save slot has an Export button that downloads that save, your custom members, your settings and the error log as one file you can send to the developer, with no API key in it and photos listed by size only. A save that fails to load now says which step failed, and the custom identity box is multi-line, so your line breaks are kept.",
+    ko: "핫픽스: 저장 슬롯마다 내보내기 버튼이 생겼어요. 그 저장, 커스텀 멤버, 설정, 오류 로그를 파일 하나로 내려받아 개발자에게 보낼 수 있고, API 키는 들어가지 않으며 사진은 크기만 기록돼요. 저장을 불러오지 못하면 어느 단계에서 실패했는지 알려주고, 커스텀 정체성 입력란은 여러 줄로 바뀌어 줄바꿈이 사라지지 않아요.",
+  },
+  {
     version: "1.4.4",
     zh: "故事放慢了脚步，也知道自己写到了哪里：成员对你的称呼会随着关系从敬称慢慢变成名字，每个关系阶段都有它的分寸，剧情按起承转合四章推进，开头的好感涨得最慢。校园、职场和财阀世界里不再有人是偶像，财阀卡司是以主线成员姓氏为名的一家人，路人配角也不会再被起名字。第一回合由旁白的序章开场，每一幕先用一句平实的话写你听到或看到的东西，再写她今天的样子；新回合从开头显示。所有世界的设定文字都由母语者重写，选现成女团开局时也能上传头像和壁纸了。",
     en: "The story takes its time and knows where it is: what a member calls you climbs from a title to her name as you grow close, each relationship stage says what it allows, the story follows four chapters (起承转合), and affection rises slowest at the start. In the campus, office and chaebol worlds nobody is an idol any more, the chaebol cast is one family named for your main member, and strangers are never given names. Round 1 opens with a narrator's prologue, each scene opens on one plain thing you hear or see and then shows how she looks, and a new round opens at its beginning. Every world's text was rewritten by a native speaker, and ready-made groups can now be given photos on the New Game page.",

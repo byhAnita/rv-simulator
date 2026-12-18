@@ -992,8 +992,11 @@ async function layerG(mod, MODEL_CONFIGS) {
   const firstSetter = loadSaveBody.search(/\n\s*set[A-Z]/);
   check("a save whose cast cannot be resolved aborts rather than half-loading",
     firstSetter > 0
-      && loadSaveBody.indexOf("showNotif(\"This save's cast could not be loaded\"") < firstSetter
-      && /could not be loaded"[^\n]*\);[\s\S]{0,40}return;/.test(loadSaveBody),
+      // ">= 0" as well: a notice renamed out from under indexOf returns -1, which is
+      // "before the first setter" and passed vacuously until hotfix/save-export.
+      && loadSaveBody.indexOf("This save's cast could not be loaded") >= 0
+      && loadSaveBody.indexOf("This save's cast could not be loaded") < firstSetter
+      && /could not be loaded \([^\n]*\);[\s\S]{0,40}return;/.test(loadSaveBody),
     "the failure path must return before the first setter");
 
   // ── the setup pages fit on one 844px screen ──────────────────────────────
@@ -1262,7 +1265,7 @@ async function layerG(mod, MODEL_CONFIGS) {
   // The classic door must still be able to start: leaving a builder roster in
   // place would make a group pick silently resolve to the previous custom cast.
   check("choosing the classic door clears any roster the builder left behind",
-    /if \(door !== "custom"\) setPendingRoster\(null\);/.test(app),
+    /if \(door !== "custom"\) (\{ )?setPendingRoster\(null\);/.test(app),
     "otherwise startNewGame prefers a cast the player is no longer looking at");
   // Scoped to loadSave's own body: the same two calls appear in the builder's
   // onBack handler, so a whole-file match passed with the line deleted from
@@ -1965,8 +1968,6 @@ async function layerG(mod, MODEL_CONFIGS) {
     "one branch renders a round with a stats box, the other without; a ref on one is the extractStoryText failure");
 
   // ── hotfix/save-export: a bug report the player can send ─────────────────
-  // dev carries the EXPORT half only (Yuhan, 2026-12-18: her home-screen app is the
-  // dev preview and its broken saves must be exportable on v1.4.4 code, unfixed).
   // A custom-door save failed to load on Yuhan's phone with "This save's cast
   // could not be loaded", and no save built by hand reproduced it. The fix for
   // that class of bug is the save itself, exported. Asserted on the requirement:
@@ -2022,6 +2023,40 @@ async function layerG(mod, MODEL_CONFIGS) {
         typeof i18n?.save?.exportBug === "string"
           && ["downloaded", "copied", "failed"].every((k) => typeof i18n.save.exportDone?.[k] === "string"));
     }
+    check("a failed load names the step and logs the roster's shape",
+      /let step = "migrate";[\s\S]*step = "world";[\s\S]*step = "roster";[\s\S]*step = "empty cast";/.test(loadSaveBody)
+        && /rosterShape\(save\.roster\)/.test(loadSaveBody)
+        && /showNotif\(`This save's cast could not be loaded \(\$\{step\}/.test(loadSaveBody));
+    check("the custom identity is a multi-line textarea (an <input> strips line breaks)",
+      /<textarea className="s-in"[^>]*value=\{form\.customIdentity\}/.test(app)
+        && !/<input [^>]*value=\{form\.customIdentity\}/.test(app));
+  }
+
+  // ── hotfix v1.4.6 (classic-door-cast): the classic door opened on a custom cast ──
+  // Yuhan's three unloadable slots all recorded {src:"library", groupId:"red_velvet",
+  // memberId:"c_..."}: a custom member under a group's name. Load a custom save,
+  // go back to the cover, take the Red Velvet door, and Setup showed the custom
+  // cast, because the group effect only fires when selectedGroup or pendingRoster
+  // CHANGE, and after that load neither does. Reproduced in headless Chrome.
+  {
+    const coverNew = app.slice(app.indexOf("if (!castChosen) { showNotif("), app.indexOf("else setPhase(\"keyInput\")"));
+    check("the classic door's New Game reloads the group's cast itself, not via an effect that may not fire",
+      /if \(door !== "custom"\) \{ setPendingRoster\(null\); loadClassicCast\(selectedGroup\); \}/.test(coverNew));
+    check("...and the group effect uses the same loader, so there is one way to load a group's cast",
+      (app.match(/loadGroupConfig\(groupId, language\)\.then/g) || []).length === 1
+        && !/loadGroupConfig\(selectedGroup, language\)\.then/.test(app)
+        && /\n\s*loadClassicCast\(selectedGroup\);\s*\n\s*\}, \[selectedGroup, language, pendingRoster\]\);/.test(app));
+    const firstSetter = startBody.indexOf("setMessages([])");
+    const guardAt = startBody.indexOf("if (!customRoster) {");
+    check("a classic start checks every picked id against the group's OWN config before any setter",
+      guardAt > 0 && guardAt < firstSetter
+        && /loadGroupConfig\(selectedGroup, language\)\)\.members/.test(startBody.slice(guardAt, firstSetter))
+        && /\[mainId, \.\.\.subIds\]\.filter\(id => !groupIds\.has\(id\)\)/.test(startBody)
+        && /if \(stray\.length\) \{[\s\S]{0,250}return;/.test(startBody.slice(guardAt, firstSetter)),
+      "a roster naming a member its group lacks resolves to an empty cast");
+    check("loadSave rescues a palette member saved as a library member, before resolving",
+      /rescuePaletteEntries\(migrated\.roster, loadFromStorage\(STORAGE_KEYS\.CAST_CUSTOM\)\)/.test(loadSaveBody)
+        && loadSaveBody.indexOf("rescuePaletteEntries(") < loadSaveBody.indexOf("resolveRoster(migrated.roster"));
   }
 }
 
@@ -6860,6 +6895,34 @@ async function layerI() {
   check("an identity the world does not declare survives migration verbatim",
     oddOut.form.identity === "退役练习生的妹妹", String(oddOut.form.identity));
   check("...and so does an unknown pace", oddOut.form.pace === "made up in 2024");
+
+  // hotfix v1.4.6: the roster her three broken slots carry, verbatim, with a
+  // stand-in profile (the real one is hers and stays out of the repo).
+  {
+    const chaebol = await fromDisk(() => loader.loadWorld("chaebol", "zh"));
+    const broken = () => ({ groupId: "red_velvet", entries: [
+      { src: "library", groupId: "red_velvet", memberId: "c_mxrv5t0c46", slot: "main" }] });
+    const palette = [{ id: "c_mxrv5t0c46", lang: "zh", profile: {
+      id: "c_mxrv5t0c46", name: "Stand-in", name_kr: "최옥", birthday: "1995-01-01",
+      private_personality: "p", emoji: "❄️" } }];
+    const [unrescued] = await warnsFrom(() => fromDisk(() => loader.resolveRoster(broken(), "zh", chaebol)));
+    check("the broken v1.4.5 roster resolves to an EMPTY cast as stored (the reported failure)",
+      unrescued.members.length === 0);
+    const fixed = loader.rescuePaletteEntries(broken(), palette);
+    const rescued = await fromDisk(() => loader.resolveRoster(fixed, "zh", chaebol));
+    check("...and, rescued from the palette, to that member in the main slot",
+      rescued.members.length === 1 && rescued.mainId === "c_mxrv5t0c46"
+        && rescued.members[0].name === "Stand-in",
+      JSON.stringify(rescued.members.map((m) => m.id)));
+    check("...as the custom entry the custom door writes, with no group",
+      fixed.groupId === null && fixed.entries[0].src === "custom" && fixed.entries[0].slot === "main");
+    const classic = migrated.roster;
+    check("a roster naming no palette member is returned as the same object",
+      loader.rescuePaletteEntries(classic, palette) === classic);
+    check("...and a member missing from the palette too is left to fail loudly",
+      loader.rescuePaletteEntries(broken(), []).entries[0].src === "library"
+        && loader.rescuePaletteEntries(broken(), [{ id: "other", profile: { name: "x" } }]).entries[0].src === "library");
+  }
 
   // A save with no usable age gets no birth year rather than a fabricated one:
   // buildSystemPrompt's legacy fallback covers it, and an invented 2006 in a
