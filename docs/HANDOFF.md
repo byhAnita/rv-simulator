@@ -5,7 +5,7 @@ contents rather than appending a log.
 
 ---
 
-## Pick up here — 2026-12-18 (hotfix/save-export, in flight)
+## Pick up here — 2026-12-18 (v1.4.5 DEPLOYED; cause still unknown)
 
 **Written by:** Claude Code (Opus 5.5). **The task in flight is this hotfix, released as v1.4.5**
 (Yuhan's call, 2026-12-18), so the feature release in the block below is now **v1.4.6**.
@@ -29,6 +29,12 @@ contents rather than appending a log.
 - **Preview:** `https://hotfix-save-export.idol-dating-sim.pages.dev/?debug=1` serves
   `assets/index-mZnLEC2e.js`, the same hash as the local build of `1d4c71c` (smoke 1814/1814).
 - **Not verified:** a real phone (iOS download of a blob to Files).
+- **DEPLOYED 2026-12-18 (Yuhan asked: her broken saves are in the production origins' localStorage,
+  which a preview origin cannot read).** Merge `aadc4db` (`--no-ff`, hotfix -> `main`), deploy
+  commit `1c4aec2`. `verify-mirrors.mjs`: all 3 mirrors serve `assets/index-mZnLEC2e.js`, 51/51.
+  **Not yet done:** tag `v1.4.5` on `1c4aec2`, merge `main` back into `dev` (both need Yuhan's OK).
+  The real fix, once her export arrives, becomes its own hotfix **v1.4.6**, so the feature release
+  moves to **v1.4.7**.
 - **Next:** Yuhan phone-tests the preview, taps Export on the failing slot and puts the file in
   `test/.out/` (git-ignored). Find the real cause from it, add a regression test built from her
   save (RED against `1d4c71c`), fix on this branch, then her release steps (merge `--no-ff` into
