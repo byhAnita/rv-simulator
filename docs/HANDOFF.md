@@ -5,28 +5,32 @@ contents rather than appending a log.
 
 ---
 
-## Pick up here — 2026-12-18 (v1.4.5 and v1.4.6 hotfixes released; dev level with main)
+## Pick up here — 2026-12-18 (hotfixes confirmed on her phone; cleanup done)
 
-**Written by:** Claude Code (Opus 5.5). **Branch:** `dev`, pushed. **Uncommitted:** nothing.
+**Written by:** Claude Code (Opus 5.5). **Branch:** `dev`. **Uncommitted:** nothing.
 
-- **v1.4.6 released** (Yuhan approved): merge `c25c968`, deploy `28d5393`, tagged `v1.4.6`.
-  Fixes the classic door opening on a custom cast, which wrote the unloadable saves; and reads
-  those saves back from the palette. CLAUDE.md, *The cause, found from her exports*.
-- **v1.4.5 released**: deploy `1c4aec2`, tagged. Save export, load failure names its step.
-- **`main` merged back into `dev`** (`a1f13ad`); the feature release is renamed **v1.4.7** in
-  PROPOSALS, V144_PLAN and CLAUDE.md.
-- **Verified:** smoke 1824/1824 on `dev` after the merge; `verify-mirrors.mjs` after the deploy;
-  the dev preview serves the merged build. **Not verified:** Yuhan's three broken slots on her
-  phone (her home-screen PWA is `https://dev.idol-dating-sim.pages.dev/`).
-- **Cleanup left to Yuhan** (deletion is a red line): `scripts/hotfix-worktree.sh status` lists
-  `hotfix/save-export`, `hotfix/classic-door-cast`, their worktrees, and the stale
-  `hotfix/year-wheel-start-blocked` worktree in a temp dir.
+- **v1.4.5 and v1.4.6 confirmed on Yuhan's phone**: her three broken slots load, and the Red
+  Velvet door's New Game shows Red Velvet. Releases: v1.4.6 merge `c25c968`, deploy `28d5393`;
+  v1.4.5 deploy `1c4aec2`. Both tagged. `main` was merged back into `dev`.
+- **Cleanup done (Yuhan asked for it):** `hotfix/save-export`, `hotfix/classic-door-cast` and
+  `hotfix/year-wheel-start-blocked` were deleted locally, and the two pushed ones on origin as
+  well. Their worktrees are gone too. The year-wheel branch's one commit, `b30d10c`, was
+  superseded on main by `0094a8a` and `a928596`. `dev-v12.0.0` was left alone, since it is
+  not a hotfix.
+- **The per-slot Export button is removed on `dev`**, along with its i18n strings. The
+  `?debug=1` panel export stays. It reaches `main` with v1.4.7 unless Yuhan asks for it sooner.
+- **Content rule checked:** the prompt has no sensitivity or safety rule, so there was nothing
+  to delete. CLAUDE.md, *The prompt carries NO content-safety rule*. Whether a skipped scene is
+  caused by the pacing rules or by the model's own alignment is **not verified**. It needs one
+  of her skipped rounds, with the stage and chapter at that moment.
+- **Verified:** smoke 1824/1824 and the build on `dev`. Both new guards were mutation-checked
+  RED.
 
 ### The exact next action
 
-Yuhan reopens the home-screen app and loads the three slots. Then v1.4.7 planning:
-`docs/PROPOSALS.md` §15 (random events as a story passage, from `2be2a65`), §14, §12, one
-measurement at a time.
+v1.4.7 planning: `docs/PROPOSALS.md` §15 (random events as a story passage, from `2be2a65`),
+§14, §12, one measurement at a time. If Yuhan sends a skipped round, read it against section 9
+and `[Chapter]` first.
 
 ## Earlier — 2026-10-22 (v1.4.4 released)
 

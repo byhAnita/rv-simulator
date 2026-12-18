@@ -539,16 +539,18 @@ swallow that made the v1.3.5 path bug invisible for a release. Smoke Layer G gua
 `groupConfig` under TWICE member ids — no crash, thanks to optional chaining all the way down,
 just a prompt whose main member was `undefined`.
 
-**A failed load names its step, and a slot can be exported (hotfix/save-export, 2026-12-18).**
+**A failed load names its step, and the debug panel exports a report (hotfix/save-export, 2026-12-18).**
 A custom-door chaebol save failed on Yuhan's phone with a bare *"This save's cast could not be
 loaded"*, and no save built by hand (twenty variants plus a full headless UI run) reproduced it.
 The notice now carries the step (`migrate` / `world` / `roster` / `empty cast`) and the
-reason, and the log line adds `rosterShape(save.roster)`: keys only, no prose. Each slot has an
-**Export** button, and the `?debug=1` panel has **export**. Both download a JSON bug report
+reason, and the log line adds `rosterShape(save.roster)`: keys only, no prose. The `?debug=1`
+panel has **export**, which downloads a JSON bug report
 (`src/utils/bugReport.js`) with the slot(s), every `rv_sim_` key's size, every value except the
-API key and the photo stores, and the debug log, redacted as a backstop. **The cause of the
-original failure is still unknown**: the only failing shape found is a custom roster entry with no
-`profile`, and no writer of it has been found. The custom identity field is a `<textarea>` now,
+API key and the photo stores, and the debug log, redacted as a backstop. v1.4.5 also put an **Export** button on every save
+slot, to get the broken slots off a home-screen PWA that cannot take `?debug=1`. That button was
+temporary and is **removed on `dev`** after v1.4.6 (it leaves `main` with v1.4.7); the save list
+offers load and delete only, and smoke fails if a slot offers export again. The cause was found
+from those exports, below. The custom identity field is a `<textarea>` now,
 because an `<input>` stripped her line breaks. See TECH_NOTES, *A bug report built by rule*.
 
 **The cause, found from her exports (hotfix v1.4.6, 2026-12-18): the classic door opened on a
@@ -593,6 +595,15 @@ Built in `mainAgent.js#buildSystemPrompt()`. Enforces:
 8. **Speaker contract + address protocol** — who "I" and "you" are, and what each character is allowed to call the others. See below.
 9. **What moves each stat in THIS world** — section 10 prints one line per stat from `world.statNotes`. The stat *keys* are permanent and their *labels* are i18n's; the world supplies only the prose saying what raises and lowers them, which is the half no other file holds a copy of.
 10. **Canon places** — section 11, from `world.places`, names only. The opening scene and the place descriptions were deleted on 2026-10-01; see *Where she is decides who is there*.
+
+**The prompt carries NO content-safety rule** (checked 2026-12-18, after Yuhan saw interactions
+skipped in play): nothing asks the model to be tasteful, fade out, avoid explicit or sensitive
+content, or keep anything off screen, in any language, world or register. Do not add one; the
+provider's own policy already applies, and Aliyun's filter surfaces as `content_blocked`. What
+does hold a scene back is **pacing**, by design: each stage's behaviour line (section 9), *no
+confession before Flirting*, 起's *No romantic moves*, free mode's *No rushing*, and the
+chapter's affection cap. A scene the model skips early in a run is more likely those rules (or
+the model's own alignment) than a rule of ours.
 
 ### The address ladder: age x position x closeness (v1.4.4 P1)
 

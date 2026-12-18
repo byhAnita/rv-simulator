@@ -210,8 +210,6 @@ const zh = {
     slotCount: (n, max) => `已用 ${n} / ${max} 个存档位`,
     slotsFull: (max) => `${max} 个存档位已全部占用。不会覆盖任何存档 —— 在腾出位置之前无法保存。请删除下方的一个存档；如果想留下它，可以先在设置里导出故事。`,
     quotaRetry: "⚠️ 未保存 — 浏览器存储空间已满，且没有可删除的存档。请在浏览器中清理本站点数据，或改从设置中导出故事。",
-    exportBug: "导出",
-    exportDone: { downloaded: "📤 已导出该存档的调试文件（存档、自建成员、日志；不含 API Key）", copied: "📋 下载被拒绝，已复制到剪贴板", failed: "⚠️ 导出失败" },
   },
   notif: {
     updated: "更新了",

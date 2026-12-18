@@ -2012,16 +2012,18 @@ async function layerG(mod, MODEL_CONFIGS) {
 
     // Call sites: the helpers existing is not the buttons using them.
     const so = readFileSync(join(ROOT, "src/platforms/SaveOverlay.jsx"), "utf8");
-    check("each save slot has an Export button that sends THAT slot",
-      /onClick=\{\(\) => handleExport\(s\)\}/.test(so) && /buildBugReport\(\{ saves: \[s\]/.test(so));
+    // The per-slot Export button was temporary (v1.4.5, to get Yuhan's broken
+    // slots off her phone) and was removed after v1.4.6. A player-facing save
+    // list offers load and delete; the bug report lives behind ?debug=1 only.
+    check("no save slot offers a bug-report export (it lives in the debug panel only)",
+      !/bugReport|handleExport|getDebugLog/.test(so) && /t\.save\.load/.test(so) && /t\.save\.delete/.test(so));
     const dp = readFileSync(join(ROOT, "src/platforms/DebugPanel.jsx"), "utf8");
     check("the debug panel exports every slot plus the live state and the FULL log",
       /onClick=\{exportAll\}/.test(dp) && /buildBugReport\(\{ saves, [^}]*log: all,[^}]*state: extra/.test(dp));
     for (const lang of ["zh", "en", "ko"]) {
       const i18n = (await import("file://" + join(ROOT, `src/i18n/${lang}.js`).replace(/\\/g, "/"))).default;
-      check(`${lang}: t.save.exportBug and all three export results exist`,
-        typeof i18n?.save?.exportBug === "string"
-          && ["downloaded", "copied", "failed"].every((k) => typeof i18n.save.exportDone?.[k] === "string"));
+      check(`${lang}: the removed slot-export strings are gone (no string without a reader)`,
+        typeof i18n?.save?.load === "string" && !("exportBug" in i18n.save) && !("exportDone" in i18n.save));
     }
     check("a failed load names the step and logs the roster's shape",
       /let step = "migrate";[\s\S]*step = "world";[\s\S]*step = "roster";[\s\S]*step = "empty cast";/.test(loadSaveBody)
