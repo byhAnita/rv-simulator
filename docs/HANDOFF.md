@@ -7,8 +7,8 @@ contents rather than appending a log.
 
 ## Pick up here — 2026-12-18 (hotfix/save-export, in flight)
 
-**Written by:** Claude Code (Opus 5.5). **The task in flight is this hotfix**; the v1.4.5 block
-below still stands for afterwards.
+**Written by:** Claude Code (Opus 5.5). **The task in flight is this hotfix, released as v1.4.5**
+(Yuhan's call, 2026-12-18), so the feature release in the block below is now **v1.4.6**.
 
 - **Bug (Yuhan, phone):** a custom-door save (custom main member, `chaebol`, multi-line custom
   identity) shows *"This save's cast could not be loaded"* when loaded from the cover page.
@@ -16,7 +16,8 @@ below still stands for afterwards.
   hand-built save variants. Length is not the cause: no limit exists on that path. The only failing
   shape found is a custom roster entry with no `profile`, and no writer of it has been found.
 - **Worktree:** `../rv-simulator-v11-hotfix-save-export`, branch `hotfix/save-export` off
-  `origin/main` (`cfb61de`), **1 commit `09d9755`, unpushed**. `index.html` there is in dev mode and
+  `origin/main` (`cfb61de`), **2 commits, pushed**: `09d9755` (the fix) and `1d4c71c` (bump to
+  1.4.5, README *What's New in v1.4.5 (hotfix)*, `releaseNotes.js` entry). `index.html` there is in dev mode and
   uncommitted, per the hotfix procedure.
 - **What it ships:** Export button per save slot + `export` in the `?debug=1` panel (JSON bug
   report, `src/utils/bugReport.js`); the load notice names its step and logs `rosterShape`; the
@@ -25,11 +26,15 @@ below still stands for afterwards.
 - **Verified:** smoke 1814/1814, 15 mutations RED, `npm run build` (80 modules), headless
   Chrome: line breaks saved, Export downloads a report with no API key, a broken save logs
   `step "empty cast"` with the roster shape.
-- **Not verified:** a real phone (iOS download of a blob to Files); the version bump.
-- **Next:** Yuhan decides the version number (RELEASE.md: a hotfix takes the next patch number,
-  so v1.4.5, and the feature release moves to v1.4.6), then push for a branch preview, phone-test,
-  then she exports the failing slot and puts the file in `test/.out/` (git-ignored). Find the real
-  cause from it, add a regression test built from her save, then release.
+- **Preview:** `https://hotfix-save-export.idol-dating-sim.pages.dev/?debug=1` serves
+  `assets/index-mZnLEC2e.js`, the same hash as the local build of `1d4c71c` (smoke 1814/1814).
+- **Not verified:** a real phone (iOS download of a blob to Files).
+- **Next:** Yuhan phone-tests the preview, taps Export on the failing slot and puts the file in
+  `test/.out/` (git-ignored). Find the real cause from it, add a regression test built from her
+  save (RED against `1d4c71c`), fix on this branch, then her release steps (merge `--no-ff` into
+  `main`, deploy, tag `v1.4.5`, merge `main` back into `dev`). On the merge-back, rename the
+  feature release v1.4.5 -> v1.4.6 in `docs/PROPOSALS.md`, `docs/V144_PLAN.md` and CLAUDE.md
+  *Project Status*.
 
 ## Earlier — 2026-10-22 (v1.4.4 released)
 
