@@ -35,6 +35,11 @@ contents rather than appending a log.
   **Not yet done:** tag `v1.4.5` on `1c4aec2`, merge `main` back into `dev` (both need Yuhan's OK).
   The real fix, once her export arrives, becomes its own hotfix **v1.4.6**, so the feature release
   moves to **v1.4.7**.
+- **Her home-screen PWA is the DEV preview** (`https://dev.idol-dating-sim.pages.dev/`), so the broken
+  saves live in that origin, written by v1.4.4 code (`origin/dev` was `cfb61de`). At her request `dev`
+  got the EXPORT half only (bugReport.js, slot Export, debug-panel export, i18n, smoke guards);
+  `App.jsx` is untouched, so the load path is still v1.4.4 and the failure is reproducible there.
+  The rest arrives with the merge-back of `main`.
 - **Next:** Yuhan phone-tests the preview, taps Export on the failing slot and puts the file in
   `test/.out/` (git-ignored). Find the real cause from it, add a regression test built from her
   save (RED against `1d4c71c`), fix on this branch, then her release steps (merge `--no-ff` into
