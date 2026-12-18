@@ -1,7 +1,7 @@
 const en = {
   cover: {
     subtitle: "Idol Dating Simulator",
-    desc: "LLM Text Adventure · Yuri Dating Sim · v1.4.4",
+    desc: "LLM Text Adventure · Yuri Dating Sim · v1.4.5",
     newGame: "✨ New Game",
     continue: "💾 Continue (Load Save)",
     apiKey: "🔑 API Key / Model",
@@ -215,6 +215,8 @@ const en = {
     slotCount: (n, max) => `${n} / ${max} slots used`,
     slotsFull: (max) => `All ${max} save slots are in use. Nothing is being overwritten — saving is off until you free one. Delete a save below, or export the story from Settings first if you want to keep it.`,
     quotaRetry: "⚠️ Not saved — browser storage is full and there are no saves to remove. Free up this site's data in your browser, or export your story from Settings instead.",
+    exportBug: "Export",
+    exportDone: { downloaded: "📤 Debug file exported for this save (save, custom members, log; no API key)", copied: "📋 Download refused, copied to clipboard instead", failed: "⚠️ Export failed" },
   },
   notif: {
     updated: "updated",

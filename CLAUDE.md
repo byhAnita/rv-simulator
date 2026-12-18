@@ -22,7 +22,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Idol Dating Sim v1.4.4** — LLM-Agent-driven K-pop idol yuri dating simulator. Single-page React/Vite PWA, mobile-first (390x844px), all inline styles (no CSS framework). Multi-group support via JSON RAG configs.
+**Idol Dating Sim v1.4.5** — LLM-Agent-driven K-pop idol yuri dating simulator. Single-page React/Vite PWA, mobile-first (390x844px), all inline styles (no CSS framework). Multi-group support via JSON RAG configs.
 
 Active branches:
 - `main` — stable production, served by GitHub Pages + Vercel
@@ -207,6 +207,7 @@ Player choice
 | `src/rag/memberNames.js` | `familyNameOf` — a member's surname from `name_kr`, with the `family_name` override where the derivation is wrong. `givenNameOf` — her given name, with the `given_name` override; the address ladder and `membersNamedIn` both read it, so the name the prompt teaches is the name the matcher sees (v1.4.4 P1) |
 | `src/rag/customCast.js` | the player-authored member **palette**: `upsertMember`, `removeMember`, `sanitizeProfile`, `rosterFromPicks`, `birthYearOf`/`birthdayFromYear`. A palette, not a dependency — see Cast, world, roster |
 | `src/agent/cardGenerator.js` | `generateCard` — one `callLLM` call turning a one-line description into a member card. **An accelerator, never a gate**: every failure returns a blank profile |
+| `src/utils/bugReport.js` | the exportable bug report: `buildBugReport`, `rosterShape` (pure, unit-tested), `snapshotStorage`/`currentEnv`/`downloadReport` (browser) |
 | `src/utils/imageStore.js` | cast photos: `downscale` (canvas, browser only) split from the quota rules, which are pure and unit-tested |
 | `src/tools/debugConsole.js` | the on-device console: always-on key-redacted ring buffer + `?debug=1` panel. See TECH_NOTES |
 | `src/rag/saveMigrator.js` | `migrateSave(save, lang)`, `migrateSaveFields`, `SAVE_SCHEMA` — brings a pre-v1.4.0 save up to `groupId`/`worldId`/`roster`/`birthYear`, reproducing what it already implied; plus `correctBirthYear`, the one value it deliberately does **not** fix |
@@ -290,7 +291,7 @@ appearances observed in the prose — see *3-Tier Prompt Structure*. An old save
 
 ---
 
-## Add-on Features (v1.4.4)
+## Add-on Features (v1.4.5)
 
 | Feature | State | Persisted as | Wiring |
 | --- | --- | --- | --- |
@@ -537,6 +538,18 @@ swallow that made the v1.3.5 path bug invisible for a release. Smoke Layer G gua
 `selectedGroup`, so loading a TWICE save while Red Velvet was selected yielded Red Velvet's
 `groupConfig` under TWICE member ids — no crash, thanks to optional chaining all the way down,
 just a prompt whose main member was `undefined`.
+
+**A failed load names its step, and a slot can be exported (hotfix/save-export, 2026-12-18).**
+A custom-door chaebol save failed on Yuhan's phone with a bare *"This save's cast could not be
+loaded"*, and no save built by hand (twenty variants plus a full headless UI run) reproduced it.
+The notice now carries the step (`migrate` / `world` / `roster` / `empty cast`) and the
+reason, and the log line adds `rosterShape(save.roster)`: keys only, no prose. Each slot has an
+**Export** button, and the `?debug=1` panel has **export**. Both download a JSON bug report
+(`src/utils/bugReport.js`) with the slot(s), every `rv_sim_` key's size, every value except the
+API key and the photo stores, and the debug log, redacted as a backstop. **The cause of the
+original failure is still unknown**: the only failing shape found is a custom roster entry with no
+`profile`, and no writer of it has been found. The custom identity field is a `<textarea>` now,
+because an `<input>` stripped her line breaks. See TECH_NOTES, *A bug report built by rule*.
 
 **`preRoundSnapshotRef` must be cleared on every game boundary.** It holds the pre-round state that ↺ Retry and the ✎ edit controls restore, and it is set only by `startNewGame` and `sendMessage`. `loadSave` must null it: otherwise a player who plays game A and then loads save B sees ↺ on B's last message, and tapping it restores **game A's** stats and memory into B. This also gives the intended gating for free — after loading a save there is no ↺ and no ✎ until one round has been played in this session, so the edit features can never touch a history entry they did not create.
 

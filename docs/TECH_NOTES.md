@@ -1101,6 +1101,37 @@ spacing spans many rounds, so roll it in code and hand the model the outcome.
 
 ---
 
+### A bug report built by rule, not by list (hotfix/save-export, 2026-12-18)
+
+**What it is.** One JSON file a player downloads from her phone (Export on a save slot, or
+export in the `?debug=1` panel) and hands over. It holds the slot(s), the debug log, the
+build (the loaded bundle's file name) and a snapshot of localStorage.
+
+**What it replaced, and how that fell short.** Nothing: the only channel was the player
+describing a notice. A custom-door chaebol save failed with *"This save's cast could not be
+loaded"*. Twenty hand-built save variants, fuzzed through `migrateSave` -> `loadWorld` ->
+`resolveRoster` in the page, and a full headless UI playthrough of her setup all loaded. When
+the failure lives in data only the player has, reading code cannot find it.
+
+**Why a rule.** What goes in is decided by the `rv_sim_` prefix plus a short exclusion list
+(the API key, the two photo stores), not by a list of keys to include. A key added next release
+is reported without anyone editing this module, the failure this repo keeps recording for
+hand-maintained lists. The finished JSON also goes through debugConsole's `redact`, so a key
+pasted into a story or a custom identity does not travel. Smoke plants one inside a save to
+prove it.
+
+**And the notice names its step.** `loadSave` records which fallible step was running and logs
+`rosterShape`, the roster's keys with no prose. The log alone would then have said *"custom
+entry, profile: missing"*, if that is the cause.
+
+**Cost.** A file of 5-100 KB containing her story text and her custom members, sent on purpose.
+The photos are left out and listed by size, so a quota question is still answerable.
+
+**Where it lives.** `src/utils/bugReport.js`; `handleExport` in `SaveOverlay.jsx`;
+`exportAll` in `DebugPanel.jsx`; the step in `loadSave`. Smoke Layer G, 15 mutations RED.
+
+---
+
 ## To backfill
 
 Not yet written; add when next touched.
