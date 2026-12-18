@@ -5,7 +5,33 @@ contents rather than appending a log.
 
 ---
 
-## Pick up here — 2026-10-22 (v1.4.4 released)
+## Pick up here — 2026-12-18 (hotfix/save-export, in flight)
+
+**Written by:** Claude Code (Opus 5.5). **The task in flight is this hotfix**; the v1.4.5 block
+below still stands for afterwards.
+
+- **Bug (Yuhan, phone):** a custom-door save (custom main member, `chaebol`, multi-line custom
+  identity) shows *"This save's cast could not be loaded"* when loaded from the cover page.
+  **Cause unknown.** Not reproduced by a headless UI playthrough of that setup or by twenty
+  hand-built save variants. Length is not the cause: no limit exists on that path. The only failing
+  shape found is a custom roster entry with no `profile`, and no writer of it has been found.
+- **Worktree:** `../rv-simulator-v11-hotfix-save-export`, branch `hotfix/save-export` off
+  `origin/main` (`cfb61de`), **1 commit `09d9755`, unpushed**. `index.html` there is in dev mode and
+  uncommitted, per the hotfix procedure.
+- **What it ships:** Export button per save slot + `export` in the `?debug=1` panel (JSON bug
+  report, `src/utils/bugReport.js`); the load notice names its step and logs `rosterShape`; the
+  custom identity field is a textarea (an `<input>` stripped line breaks). See CLAUDE.md, *A failed
+  load names its step*, there.
+- **Verified:** smoke 1814/1814, 15 mutations RED, `npm run build` (80 modules), headless
+  Chrome: line breaks saved, Export downloads a report with no API key, a broken save logs
+  `step "empty cast"` with the roster shape.
+- **Not verified:** a real phone (iOS download of a blob to Files); the version bump.
+- **Next:** Yuhan decides the version number (RELEASE.md: a hotfix takes the next patch number,
+  so v1.4.5, and the feature release moves to v1.4.6), then push for a branch preview, phone-test,
+  then she exports the failing slot and puts the file in `test/.out/` (git-ignored). Find the real
+  cause from it, add a regression test built from her save, then release.
+
+## Earlier — 2026-10-22 (v1.4.4 released)
 
 **Written by:** Claude Code (Opus 5.5, main VS Code session).
 **Branch:** `dev`, level with `origin/dev` apart from the post-release docs commit (unpushed).
