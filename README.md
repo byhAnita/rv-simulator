@@ -1,8 +1,8 @@
-# 🎮 嫂嫂模拟器 (Idol Dating Simulator) v1.4.4
+# 🎮 嫂嫂模拟器 (Idol Dating Simulator) v1.4.5
 
 > An immersive LLM-Agent-driven yuri dating simulator featuring K-pop girl groups.
 
-![Version](https://img.shields.io/badge/version-1.4.4-e887b0)
+![Version](https://img.shields.io/badge/version-1.4.5-e887b0)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20PWA-blue)
 
@@ -66,7 +66,7 @@
 
 ---
 
-## 💰 API Cost & Performance (v1.4.4)
+## 💰 API Cost & Performance (v1.4.5)
 
 **Reading time per round:** ~5 min (story ~2 min + socials ~2 min + choosing ~1 min). One full playthrough = 40 rounds ≈ **3h20min**.
 
@@ -178,6 +178,16 @@ A ✎ also sits beside your last choice. Tapping it lets you reword what you did
 
 ---
 
+## 🎉 What's New in v1.4.5 (hotfix)
+
+A save that will not load can now be sent to the developer, and a custom identity keeps its line breaks.
+
+* 📤 **Export a save for a bug report** — each save slot has an Export button. It downloads one file with that save, your custom members, your settings and the game's error log, so a problem can be reproduced from your own game. Your API key is never included, and photos are listed by size only.
+* 🧭 **A save that fails to load says why** — the notice now names the step that failed, instead of only saying the cast could not be loaded.
+* 📝 **A custom identity can be several lines** — the box is now multi-line. The old single-line box silently joined your lines into one.
+
+> 🔎 Honest about coverage: the save that prompted this hotfix has not been reproduced yet, so its cause is not fixed here; this release is what lets it be found. The download was tested in desktop Chrome, not yet on a phone.
+
 ## 🎉 What's New in v1.4.4
 
 The campus, office and chaebol worlds are now about the people in them, not the idols they share a name with.
@@ -196,7 +206,7 @@ The campus, office and chaebol worlds are now about the people in them, not the 
 * 🎬 **Each scene starts from what you notice, then finds her** — a round now opens with one plain fact you hear or see (a sound, a light left on, the time) before someone speaks or moves, never with the light or the air "doing" something. It shows how she looks today in a detail or two (her hair, her face, her hands, not an outfit), and stays behind your eyes: what she thinks shows in what she does, not in narration.
 * 📜 **A new round opens at its beginning** — when a round arrives, the story scrolls to its status box and first line instead of its last, so you start reading without scrolling back up.
 
-> 🔎 Honest about coverage: the idol-fact measurement is one world, one identity, in Chinese, on DeepSeek V4.1 Flash. The new opening line was judged by a native reader, blind, in Chinese only: 1 of 6 first sentences read stiff, against 5 of 6 with the old one. Random events were built for this release and held back to v1.4.5, where they come back as a short passage of story rather than a one-line notice. The Korean text has not been read by a native speaker.
+> 🔎 Honest about coverage: the idol-fact measurement is one world, one identity, in Chinese, on DeepSeek V4.1 Flash. The new opening line was judged by a native reader, blind, in Chinese only: 1 of 6 first sentences read stiff, against 5 of 6 with the old one. Random events were built for this release and held back to a later release (v1.4.6), where they come back as a short passage of story rather than a one-line notice. The Korean text has not been read by a native speaker.
 
 ## 🎉 What's New in v1.4.3
 
@@ -390,7 +400,7 @@ A naive sliding-window memory rewrites the prompt prefix every round, so **every
 |  +-------------------------------------------------------+ |
 |  |                       [heart]                         | |
 |  |                  Idol Dating Sim                      | |
-|  |              LLM Text Adventure . v1.4.4              | |
+|  |              LLM Text Adventure . v1.4.5              | |
 |  |                                                       | |
 |  |  [RV] [TWICE] [aespa] [NMIXX] [IVE] [ITZY] ...        | |
 |  |              [ZH] [EN] [KO]   [day/night]             | |
@@ -493,7 +503,7 @@ npm run deploy                  # build + patch index.html + push main
 
 ```
 +---------------------------------------------------------------------+
-|          Idol Dating Sim  v1.4.4 - Architecture                     |
+|          Idol Dating Sim  v1.4.5 - Architecture                     |
 |        LLM Agent x Stepped Window Memory x Multi-Group              |
 +---------------------------------------------------------------------+
 |                                                                     |
@@ -550,7 +560,7 @@ npm run deploy                  # build + patch index.html + push main
 
 ```
 +-----------------------------------------------------------------+
-|                    v1.4.4 Round Flow                            |
+|                    v1.4.5 Round Flow                            |
 +-----------------------------------------------------------------+
 |                                                                 |
 |  Previous round ends (Player chose ABCD / custom)               |
