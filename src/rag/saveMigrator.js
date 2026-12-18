@@ -22,6 +22,7 @@
 import { loadGroupIndex, loadGroupConfig } from "./groupLoader";
 import { DEFAULT_WORLD_ID } from "./worldLoader";
 import { buildClassicRoster } from "./rosterResolver";
+import { toRosterEntry } from "./customCast";
 import { GAME_YEAR, validPlayerBirthYear } from "../config/constants";
 
 // Written into every migrated save. The storage key stays `rv_sim_saves_v13`
@@ -159,6 +160,39 @@ async function findGroupForCast(save, language, preferGroupId) {
     + ` falling back to ${FALLBACK_GROUP_ID}`);
   const fallback = loaded.find((g) => g.id === FALLBACK_GROUP_ID);
   return { groupId: FALLBACK_GROUP_ID, config: fallback?.config || null, ambiguous: true };
+}
+
+/**
+ * A save whose roster names a member of the player's own palette as a LIBRARY
+ * member (v1.4.6 hotfix, classic-door-cast). v1.4.4 and v1.4.5 wrote exactly that
+ * when the classic door was started with a custom cast still loaded: Setup showed
+ * the custom member, round 1 played from memory, and the save recorded
+ * `{src: "library", groupId: "red_velvet", memberId: "c_..."}`. No group has that
+ * member, so the cast resolved empty and the slot could never be loaded.
+ *
+ * Reproduces rather than fixes: the save already names this member, and her
+ * profile is the one in the palette, which is where Setup got her from. A library
+ * entry is rewritten only when its id is in the palette; custom ids are minted
+ * `c_` + random and never collide with a library id. A member deleted from the
+ * palette since stays unresolvable and the load still fails loudly.
+ *
+ * Pure: the caller passes the palette (`rv_sim_cast_custom_v14`).
+ */
+export function rescuePaletteEntries(roster, palette) {
+  const entries = roster?.entries;
+  if (!Array.isArray(entries) || !Array.isArray(palette) || !palette.length) return roster;
+  const byId = new Map(palette.filter((m) => m?.id && m.profile).map((m) => [m.id, m]));
+  let changed = false;
+  const next = entries.map((e) => {
+    if (e?.src === "custom" || !byId.has(e?.memberId)) return e;
+    changed = true;
+    return toRosterEntry(byId.get(e.memberId), e.slot);
+  });
+  if (!changed) return roster;
+  // The group id names the group whose lore section 4 uses; a cast with no
+  // library member left has none, which is what the custom door writes.
+  const anyLibrary = next.some((e) => e.src !== "custom");
+  return { ...roster, groupId: anyLibrary ? roster.groupId : null, entries: next };
 }
 
 /**

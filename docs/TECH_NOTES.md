@@ -515,6 +515,14 @@ it. Anything a loader silently corrects, the player experiences as the game chan
 
 ---
 
+
+**Second use, a repair at read time (hotfix v1.4.6).** v1.4.4 and v1.4.5 could write a save whose
+roster names a custom member as a library member. `rescuePaletteEntries` reads it back by looking
+the id up in the player's palette, at load, without rewriting storage until her next save. The
+simple thing would be telling her the slot is lost. It still reproduces rather than fixes: the
+save named the member, and the palette is where Setup had her from. The cost is that a palette
+deleted since leaves the slot unreadable, and it says so.
+
 ### Always-on log capture with an opt-in panel — v1.4.0
 
 **What it is.** A 300-entry ring buffer that wraps `console.log/info/warn/error` plus
