@@ -859,7 +859,7 @@ single summary in its ledger**. §12 cannot have touched what it measured; wheth
 shows only in late rounds.
 
 **REVISED 2026-10-22, same day (Yuhan): fix the opening in v1.4.4; §12 and §14 move to
-v1.4.5.** Of the three ideas the read raised, the opening is the only one P7 itself caused
+v1.4.7.** Of the three ideas the read raised, the opening is the only one P7 itself caused
 (4 of 6 against 2 of 6), it shows in every round from round 1, and its fix is English rule text.
 The trade verbs are older than P7 (3 of their 4 stories were control). §12 is a hypothesis with
 no measured late-round problem behind it, and the most expensive of the three to measure.
@@ -949,7 +949,7 @@ was opened. "Marked" counts the sentences she flagged; "first" is whether senten
   verb collocations and clipped dialogue (`把手掌摊在那里` for `向你伸出手`, `别空着跳` for
   `别空着肚子跳`), which appear in both arms and which no P7b rule touches; n=6 a side, and blind
   read 4 showed whole-story ratings moving this much between two runs of identical code. Her
-  notes are `docs/PROPOSALS.md` §14, measured alone in v1.4.5.
+  notes are `docs/PROPOSALS.md` §14, measured alone in v1.4.7.
 
 #### P7c. No clothing in how she looks (2026-10-22)
 
@@ -965,11 +965,11 @@ the substitute list dropped in en). Not measured live; it is a deletion she aske
 
 Yuhan: the event as a one-line statement does not read well; she wants it told like story text,
 shorter than a round, about 1/2 to 2/3 of its length. That needs a quality test and fixes, so
-random events move to v1.4.5 (`docs/PROPOSALS.md` §15). The source files P8 touched were
+random events move to v1.4.7 (`docs/PROPOSALS.md` §15). The source files P8 touched were
 restored from `100a2a6^` (the P8 diff in them was self-contained), smoke from the same commit
 plus P7b's guard, and the goldens now differ from pre-P8 by exactly the P7b and P7c lines. One
 new smoke check says no tail line, schema key or heading is left: **3 mutations, 3 RED**. Smoke
-**1800 / 0**. P8's measurements above stay as the starting point for v1.4.5.
+**1800 / 0**. P8's measurements above stay as the starting point for v1.4.7.
 
 ### P8. Random events, generated rather than pooled
 

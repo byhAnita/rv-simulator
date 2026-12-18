@@ -571,7 +571,7 @@ sentinel post, then read the round that follows.
 the playing language. Scheduled after v1.4.4 so it does not confound P7's blind read; the A/B
 below is still how its effect is measured.
 
-**MOVED TO v1.4.5, 2026-10-22 (Yuhan), the same day it was proposed for v1.4.4.** v1.4.4 fixes
+**MOVED TO v1.4.5 (renumbered v1.4.7 on 2026-12-18: two hotfixes took v1.4.5 and v1.4.6), 2026-10-22 (Yuhan), the same day it was proposed for v1.4.4.** v1.4.4 fixes
 P7's opening instead (V144_PLAN *P7b*). Nobody has yet read rounds 10-25 and found a stiff
 callback, so **step zero is a blind read of rounds 10-25 from the current build**: if the
 callbacks read fine, this change is not needed. Both arms of the A/B below carry P7b's opening.
@@ -632,7 +632,7 @@ better. Also count whether a place or object keeps the same word across its call
 
 ## 13. Draw the random-event rounds in code, instead of asking the model for a rate
 
-**Removed with P8 from v1.4.4 (2026-10-22); v1.4.5's §15 starts from the draw, at `2be2a65`.**
+**Removed with P8 from v1.4.4 (2026-10-22); v1.4.7's §15 starts from the draw, at `2be2a65`.**
 
 **Status: BUILT 2026-10-21, after a live A/B Yuhan asked for (`docs/V144_PLAN.md`, *P8 A/B*). Described at one in four, pressure ran 22/33; drawn, the model followed the draw 17/17 and wrote 2 events on 49 undrawn rounds. Kept below as the reasoning it was built on.**
 
@@ -675,11 +675,11 @@ verbatim (her Chinese, recorded as evidence; any use in a prompt still goes thro
   `继续放音乐—这遍过了`; also marked: `那半秒被她自己抓住了`.
 
 Source: `test/.out/p7b-blind/ratings/ratings/S*.json`, `note` and `stiffText`. Baseline for the
-v1.4.5 measurement: 9 of 12 stories with at least one such mark (P7b live set, rounds 2-3). The
+v1.4.7 measurement: 9 of 12 stories with at least one such mark (P7b live set, rounds 2-3). The
 original dance-and-singing write-up follows.
 
 
-**Moved to v1.4.5, 2026-10-22 (Yuhan).** Older than P7 (3 of the 4 stories it was seen in were the pre-P7 control), so it does not hold v1.4.4 back. Measured alone, never in the same run as §12.
+**Moved to v1.4.5, 2026-10-22 (Yuhan); now v1.4.7.** Older than P7 (3 of the 4 stories it was seen in were the pre-P7 control), so it does not hold v1.4.4 back. Measured alone, never in the same run as §12.
 
 **Status: proposed 2026-10-21, from the P7 blind read. Not built: the fix needs either Chinese
 example words in a rule (Yuhan writes or reviews those) or an English rule nobody has tested.**
@@ -703,9 +703,9 @@ The kpop_idol trainee identity puts a practice room in almost every round, so th
 rounds per arm), then a blind read where she marks only trade-word errors, counted per story.
 Today's baseline is 4 of 12 stories.
 
-## 15. Random events as a short passage of story (v1.4.5)
+## 15. Random events as a short passage of story (v1.4.7)
 
-**Status: decided for v1.4.5 by Yuhan, 2026-10-22. P8 built random events for v1.4.4 and was
+**Status: decided for v1.4.5 by Yuhan, 2026-10-22 (renumbered v1.4.7 on 2026-12-18: two hotfixes took v1.4.5 and v1.4.6). P8 built random events for v1.4.4 and was
 removed before release; this is its redesign.**
 
 **What P8 did, and why it came out.** `executeRound` drew one round in three (romance,

@@ -1008,9 +1008,9 @@ and light, air, shadow, mist and weather are never the subject of an action verb
 was a `像是…` guess after a sound. Overall the control arm rated better (自然/一般/翻译腔 3/2/1
 against P7b's 1/3/2), with the marks in the body of the story: verb collocations and clipped
 dialogue in both arms, which no P7b rule touches - n=6 a side, not attributed, and measured in
-v1.4.5 as PROPOSALS §14. `summary` in the player's language (§12) also moved to v1.4.5.
+v1.4.7 as PROPOSALS §14. `summary` in the player's language (§12) also moved to v1.4.7.
 
-### Random events: built for v1.4.4, held back to v1.4.5 (P8)
+### Random events: built for v1.4.4, held back to v1.4.7 (P8)
 
 P8 drew the random-event rounds in code (`EVENT_RATES`, 1/3 in romance, pressure and dramatic)
 and had the model name each event in one sentence, shown under a heading after the story.
@@ -1021,7 +1021,7 @@ round's length, and that needs its own quality test - `docs/PROPOSALS.md` §15.
 The v1.4.4 tree is the pre-P8 code: `mainAgent.js`, `App.jsx`, `src/i18n/*` and
 `test/playthrough.mjs` were restored from `100a2a6^`, and `test/smoke.mjs` from the same
 commit plus P7b's guard. So the schema has no `event` key, the tail no `[Random Events]` line
-and i18n no heading; one smoke check asserts all three (3 mutations RED). **v1.4.5 starts from
+and i18n no heading; one smoke check asserts all three (3 mutations RED). **v1.4.7 starts from
 `2be2a65`**, the last commit with P8 in it. The full write-up and its lessons (a rate asked of
 the model is overshot, a rate drawn in code is followed 17/17; a display heading in the ledger is
 copied by the model) are in `docs/CLAUDE_HISTORY.md`, *Random events in v1.4.4 (P8)*; TECH_NOTES
@@ -1237,12 +1237,13 @@ Moved to their own documents on 2026-10-21, verbatim. Read them before touching 
 
 ## Project Status
 
-**Released:** v1.4.4, deployed 2026-10-22, tagged `v1.4.4` on deploy commit `cfb61de`
-(release merge `eb0a702`). P1-P12 shipped except P8 (random events), held back to v1.4.5.
-Yuhan phone-tested the Cloudflare branch preview before the merge; `verify-mirrors.mjs` after
-the deploy: all three mirrors serve `assets/index-DJFrklfE.js`, 51/51 files, every JSON parsed.
+**Released:** v1.4.6 (hotfix), deployed 2026-12-18, tagged `v1.4.6` on deploy commit
+`28d5393` (merge `c25c968`): the classic door opened on a custom cast and saved an unloadable
+roster; see *The cause, found from her exports*. Before it, v1.4.5 (hotfix, `1c4aec2`): save
+export, a load failure that names its step, a multi-line custom identity. v1.4.4 (2026-10-22,
+`cfb61de`) shipped P1-P12 except P8 (random events), held back to the feature release.
 
-**Next:** v1.4.5, from `docs/PROPOSALS.md` §12, §14 and §15, one measurement at a time.
+**Next:** v1.4.7 (it was v1.4.5 until two hotfixes took that number and v1.4.6), from `docs/PROPOSALS.md` §12, §14 and §15, one measurement at a time.
 `docs/HANDOFF.md` is the baton (what is in flight, what is not verified, the exact next step).
 
 The history of every release before this one, with its measurements, is in

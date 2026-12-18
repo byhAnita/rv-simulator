@@ -5,28 +5,28 @@ contents rather than appending a log.
 
 ---
 
-## Pick up here — 2026-12-18 (hotfix v1.4.6, committed, NOT pushed)
+## Pick up here — 2026-12-18 (v1.4.5 and v1.4.6 hotfixes released; dev level with main)
 
-**Written by:** Claude Code (Opus 5.5).
+**Written by:** Claude Code (Opus 5.5). **Branch:** `dev`, pushed. **Uncommitted:** nothing.
 
-- **v1.4.5 is released**: merge `aadc4db`, deploy `1c4aec2`, tagged `v1.4.5` and pushed; all
-  three mirrors verified. `dev` got the EXPORT half only (`6021491`, pushed), because Yuhan's
-  home-screen PWA is the dev preview and her broken saves live in that origin.
-- **Cause found** from her three exports (`test/.out/rv-bug-report-*.json`, git-ignored): the
-  classic door opened on a custom cast after loading a custom save, and the run saved a custom
-  member as a library entry. Full write-up: CLAUDE.md, *The cause, found from her exports*.
-- **Fix:** worktree `../rv-simulator-v11-hotfix-classic-door-cast`, branch
-  `hotfix/classic-door-cast` off `main` (`1c4aec2`), **1 commit, not pushed**: `a6877ff`
-  (`loadClassicCast`, start guard, `rescuePaletteEntries`, bump 1.4.6, README, release notes).
-  `index.html` there is in dev mode, uncommitted.
-- **Verified:** smoke 1823/1823, 8 mutations RED, build; headless Chrome from a seed built off
-  her report: the Red Velvet door shows Red Velvet after a custom load, and a broken slot loads.
-- **Not verified:** her phone, on her actual saves.
-- **Next (each push needs Yuhan's OK):** push the branch for a preview; release
-  (merge `--no-ff` into `main`, deploy, tag `v1.4.6`); merge `main` back into `dev` and push,
-  so her dev PWA gets the fix and can read the three slots. On the merge-back, the feature release
-  is **v1.4.7**: rename it in `docs/PROPOSALS.md`, `docs/V144_PLAN.md` and CLAUDE.md *Project
-  Status*. Then the hotfix worktrees and branches can go (`scripts/hotfix-worktree.sh status`).
+- **v1.4.6 released** (Yuhan approved): merge `c25c968`, deploy `28d5393`, tagged `v1.4.6`.
+  Fixes the classic door opening on a custom cast, which wrote the unloadable saves; and reads
+  those saves back from the palette. CLAUDE.md, *The cause, found from her exports*.
+- **v1.4.5 released**: deploy `1c4aec2`, tagged. Save export, load failure names its step.
+- **`main` merged back into `dev`** (`a1f13ad`); the feature release is renamed **v1.4.7** in
+  PROPOSALS, V144_PLAN and CLAUDE.md.
+- **Verified:** smoke 1824/1824 on `dev` after the merge; `verify-mirrors.mjs` after the deploy;
+  the dev preview serves the merged build. **Not verified:** Yuhan's three broken slots on her
+  phone (her home-screen PWA is `https://dev.idol-dating-sim.pages.dev/`).
+- **Cleanup left to Yuhan** (deletion is a red line): `scripts/hotfix-worktree.sh status` lists
+  `hotfix/save-export`, `hotfix/classic-door-cast`, their worktrees, and the stale
+  `hotfix/year-wheel-start-blocked` worktree in a temp dir.
+
+### The exact next action
+
+Yuhan reopens the home-screen app and loads the three slots. Then v1.4.7 planning:
+`docs/PROPOSALS.md` §15 (random events as a story passage, from `2be2a65`), §14, §12, one
+measurement at a time.
 
 ## Earlier — 2026-10-22 (v1.4.4 released)
 
